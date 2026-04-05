@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quantity Measurment App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../CSS/styles.css"/>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav class="nav">
+  <a href="index.html" class="nav-logo">Quantity Measurement</a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link active">Calculator</a>
+    <a href="history.html" class="nav-link" id="nav-history">History</a>
+  </div>
+  <div class="nav-auth" id="nav-auth">
+    <a href="login.html" class="btn-ghost">Sign In</a>
+    <a href="register.html" class="btn-primary-sm">Register</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<header class="hero">
+  <div class="hero-eyebrow">Precision Measurement Engine</div>
+  <h1 class="hero-title">Convert.<br>Compare.<br><em>Calculate.</em></h1>
+  <p class="hero-sub">Length · Weight · Volume · Temperature — all in one place.</p>
+  <div class="hero-badges">
+    <span class="badge">No login needed</span>
+    <span class="badge">Real-time results</span>
+    <span class="badge">History for members</span>
+  </div>
+</header>
+
+<!-- ── CALCULATOR ── -->
+<main class="calc-wrap">
+
+  <!-- Category Tabs -->
+  <div class="tab-strip">
+    <button class="tab active" data-cat="length">
+      <span class="tab-icon">📏</span> Length
+    </button>
+    <button class="tab" data-cat="weight">
+      <span class="tab-icon">⚖️</span> Weight
+    </button>
+    <button class="tab" data-cat="volume">
+      <span class="tab-icon">🧪</span> Volume
+    </button>
+    <button class="tab" data-cat="temperature">
+      <span class="tab-icon">🌡️</span> Temperature
+    </button>
+  </div>
+
+  <!-- Operation Strip -->
+  <div class="op-strip">
+    <button class="op active" data-op="compare">Compare</button>
+    <button class="op" data-op="add">Add</button>
+    <button class="op" data-op="subtract">Subtract</button>
+    <button class="op" data-op="divide">Divide</button>
+  </div>
+
+  <!-- Input Panel -->
+  <div class="calc-panel">
+    <div class="qty-row">
+      <!-- Quantity 1 -->
+      <div class="qty-card">
+        <label class="qty-label">First Quantity</label>
+        <input type="number" class="qty-input" id="val1" placeholder="0" step="any"/>
+        <select class="qty-unit" id="unit1"></select>
+      </div>
+
+      <div class="op-symbol" id="op-symbol">≟</div>
+
+      <!-- Quantity 2 -->
+      <div class="qty-card">
+        <label class="qty-label">Second Quantity</label>
+        <input type="number" class="qty-input" id="val2" placeholder="0" step="any"/>
+        <select class="qty-unit" id="unit2"></select>
+      </div>
+    </div>
+
+    <!-- Temperature warning -->
+    <div class="temp-notice" id="temp-notice" style="display:none">
+      ⚠ Temperature supports Compare only — Addition, Subtraction and Division are not applicable.
+    </div>
+
+    <button class="calc-btn" id="calc-btn">
+      <span class="calc-btn-text">Calculate</span>
+      <span class="calc-btn-icon">→</span>
+    </button>
+  </div>
+
+  <!-- Result Card -->
+  <div class="result-card" id="result-card" style="display:none">
+    <div class="result-label" id="result-label">Result</div>
+    <div class="result-value" id="result-value">—</div>
+    <div class="result-sub" id="result-sub"></div>
+    <div class="result-history-note" id="result-history-note"></div>
+  </div>
+
+</main>
+
+<!-- ── FEATURES ── -->
+<section class="features">
+  <div class="feature-grid">
+    <div class="feature-item">
+      <div class="feature-num">01</div>
+      <h3>Any unit, any category</h3>
+      <p>Feet to centimetres, Kelvin to Fahrenheit, gallons to millilitres — every common unit is covered.</p>
+    </div>
+    <div class="feature-item">
+      <div class="feature-num">02</div>
+      <h3>Four operations</h3>
+      <p>Compare equality, add, subtract, or divide — with intelligent restrictions (e.g. temperature can't be added).</p>
+    </div>
+    <div class="feature-item">
+      <div class="feature-num">03</div>
+      <h3>Persistent history</h3>
+      <p>Register for free and every calculation is saved. Filter, search and revisit past conversions.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <span>© 2026 Quantity Measurement</span>
+  <a href="register.html">Create free account</a>
+</footer>
+
+<script src="../JS/api.js"></script>
+<script src="../JS/auth.js"></script>
+<script src="../JS/calculator.js"></script>
+</body>
+</html>

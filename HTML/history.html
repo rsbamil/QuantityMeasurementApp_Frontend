@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>History</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../CSS/styles.css"/>
+</head>
+<body class="dashboard-body">
+
+<!-- ── NAV ── -->
+<nav class="nav nav-dark">
+  <a href="index.html" class="nav-logo">Quantity Measurement</a>
+  <div class="nav-links">
+    <a href="index.html" class="nav-link">Calculator</a>
+    <a href="history.html" class="nav-link active">History</a>
+  </div>
+  <div class="nav-auth" id="nav-auth">
+    <!-- filled by auth.js -->
+  </div>
+</nav>
+
+<!-- ── DASHBOARD HEADER ── -->
+<div class="dash-header">
+  <div class="dash-header-inner">
+    <div>
+      <p class="dash-greeting" id="dash-greeting">Hello —</p>
+      <h1 class="dash-title">Your Calculation History</h1>
+    </div>
+    <button class="btn-primary-sm" onclick="window.location='index.html'">+ New Calculation</button>
+  </div>
+</div>
+
+<!-- ── STAT CARDS ── -->
+<div class="stats-row" id="stats-row">
+  <div class="stat-card">
+    <div class="stat-num" id="stat-total">—</div>
+    <div class="stat-label">Total Calculations</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="stat-cat">—</div>
+    <div class="stat-label">Top Category</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="stat-op">—</div>
+    <div class="stat-label">Top Operation</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num" id="stat-recent">—</div>
+    <div class="stat-label">Last Calculation</div>
+  </div>
+</div>
+
+<!-- ── FILTERS + TABLE ── -->
+<div class="dash-content">
+
+  <div class="filter-bar">
+    <div class="filter-search">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="search-input" placeholder="Search category, operation, units…"/>
+    </div>
+    <select class="filter-select" id="filter-cat">
+      <option value="">All Categories</option>
+      <option value="length">Length</option>
+      <option value="weight">Weight</option>
+      <option value="volume">Volume</option>
+      <option value="temperature">Temperature</option>
+    </select>
+    <select class="filter-select" id="filter-op">
+      <option value="">All Operations</option>
+      <option value="compare">Compare</option>
+      <option value="addition">Addition</option>
+      <option value="subtract">Subtract</option>
+      <option value="division">Division</option>
+    </select>
+    <button class="filter-clear" id="filter-clear">Clear</button>
+  </div>
+
+  <!-- Category breakdown bar chart -->
+  <div class="chart-wrap" id="chart-wrap" style="display:none">
+    <div class="chart-title">Breakdown by category</div>
+    <div class="chart-bars" id="chart-bars"></div>
+  </div>
+
+  <!-- History Table -->
+  <div class="table-wrap">
+    <div class="table-loading" id="table-loading">
+      <div class="spinner"></div>
+      <span>Loading history…</span>
+    </div>
+
+    <div id="table-empty" style="display:none" class="table-empty">
+      <div class="empty-icon">📭</div>
+      <p>No calculations yet. <a href="index.html">Make your first one!</a></p>
+    </div>
+
+    <div id="table-no-results" style="display:none" class="table-empty">
+      <div class="empty-icon">🔍</div>
+      <p>No results match your filters.</p>
+    </div>
+
+    <table class="hist-table" id="hist-table" style="display:none">
+      <thead>
+        <tr>
+          <th class="sortable" data-col="id"># <span class="sort-arrow">↕</span></th>
+          <th class="sortable" data-col="category">Category <span class="sort-arrow">↕</span></th>
+          <th class="sortable" data-col="operation">Operation <span class="sort-arrow">↕</span></th>
+          <th>Value 1</th>
+          <th>Value 2</th>
+          <th class="sortable" data-col="result">Result <span class="sort-arrow">↕</span></th>
+        </tr>
+      </thead>
+      <tbody id="hist-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" id="pagination"></div>
+</div>
+
+<!-- ── AUTH GATE (shown if not logged in) ── -->
+<div class="auth-gate" id="auth-gate" style="display:none">
+  <div class="auth-gate-box">
+    <div class="auth-gate-icon">🔒</div>
+    <h2>Sign in to view history</h2>
+    <p>History is available to registered users. The calculator is free for everyone!</p>
+    <div class="auth-gate-btns">
+      <a href="login.html" class="btn-form">Sign In</a>
+      <a href="register.html" class="btn-ghost-full">Register Free</a>
+    </div>
+    <a href="index.html" class="auth-gate-back">← Back to Calculator</a>
+  </div>
+</div>
+
+<script src="../JS/api.js"></script>
+<script src="../JS/auth.js"></script>
+<script src="../JS/history.js"></script>
+</body>
+</html>

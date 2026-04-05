@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../CSS/styles.css"/>
+</head>
+<body class="auth-body">
+
+<div class="auth-split">
+
+  <!-- Left panel -->
+  <div class="auth-left register-left">
+    <a href="index.html" class="auth-logo">Quantity Measurement</a>
+    <div class="auth-left-content">
+      <h2 class="auth-tagline">Start measuring<br>smarter today.</h2>
+      <p class="auth-desc">Create your free account and unlock full history tracking across all categories.</p>
+      <div class="auth-perks">
+        <div class="perk"><span class="perk-dot"></span>Free forever</div>
+        <div class="perk"><span class="perk-dot"></span>Instant access</div>
+        <div class="perk"><span class="perk-dot"></span>No credit card</div>
+      </div>
+    </div>
+    <div class="auth-left-deco"></div>
+  </div>
+
+  <!-- Right panel -->
+  <div class="auth-right">
+    <div class="auth-form-wrap">
+      <h1 class="auth-form-title">Create account</h1>
+      <p class="auth-form-sub">Already have one? <a href="login.html">Sign in</a></p>
+
+      <div class="form-alert" id="reg-error" style="display:none"></div>
+      <div class="form-alert success" id="reg-success" style="display:none"></div>
+
+      <form id="register-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="username">Username</label>
+            <input class="form-input" type="text" id="username" placeholder="johndoe" autocomplete="username" required/>
+            <span class="form-err" id="username-err"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone</label>
+            <input class="form-input" type="tel" id="phone" placeholder="+91 9876543210" autocomplete="tel" required/>
+            <span class="form-err" id="phone-err"></span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email</label>
+          <input class="form-input" type="email" id="email" placeholder="you@example.com" autocomplete="email" required/>
+          <span class="form-err" id="email-err"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-eye-wrap">
+            <input class="form-input" type="password" id="password" placeholder="Min 6 characters" autocomplete="new-password" required/>
+            <button type="button" class="eye-btn" id="eye-btn">
+              <svg id="eye-open" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="eye-closed" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            </button>
+          </div>
+          <!-- Password strength bar -->
+          <div class="strength-bar" id="strength-bar">
+            <div class="strength-fill" id="strength-fill"></div>
+          </div>
+          <span class="strength-label" id="strength-label"></span>
+          <span class="form-err" id="pass-err"></span>
+        </div>
+
+        <button type="submit" class="btn-form" id="reg-btn">
+          <span id="reg-btn-text">Create Account</span>
+          <span class="btn-spinner" id="reg-spinner" style="display:none"></span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script src="../JS/api.js"></script>
+<script src="../JS/auth.js"></script>
+<script src="../JS/register.js"></script>
+</body>
+</html>
