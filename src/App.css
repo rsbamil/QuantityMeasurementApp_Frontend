@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@layer base {
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: #070709;
+    color: #f1eeff;
+    font-family: 'Cabinet Grotesk', 'DM Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: #0e0d13; }
+  ::-webkit-scrollbar-thumb { background: rgba(192,132,252,0.3); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #c084fc; }
+
+  ::selection { background: rgba(192,132,252,0.3); color: #f1eeff; }
+
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type=number] { -moz-appearance: textfield; }
+}
+
+@layer components {
+  /* Purple gradient text */
+  .text-pu-gradient {
+    background: linear-gradient(135deg, #d8a4ff 0%, #e879f9 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Purple gradient bg button */
+  .btn-pu {
+    background: linear-gradient(135deg, #9333ea, #a855f7, #c084fc);
+    background-size: 200% 200%;
+    animation: gradShift 4s ease infinite;
+    color: white;
+    font-family: 'Clash Display', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    transition: all 0.2s cubic-bezier(0.22,1,0.36,1);
+  }
+  .btn-pu:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 36px rgba(192,132,252,0.45);
+  }
+
+  /* Ghost border button */
+  .btn-ghost {
+    border: 1px solid rgba(192,132,252,0.2);
+    color: #a89ec0;
+    transition: all 0.2s cubic-bezier(0.22,1,0.36,1);
+  }
+  .btn-ghost:hover {
+    color: #d8a4ff;
+    border-color: rgba(192,132,252,0.4);
+    background: rgba(192,132,252,0.06);
+  }
+
+  /* Card base */
+  .card-pu {
+    background: #0e0d13;
+    border: 1px solid rgba(192,132,252,0.08);
+    border-radius: 22px;
+  }
+
+  /* Input base */
+  .input-pu {
+    background: #13111b;
+    border: 1px solid rgba(192,132,252,0.08);
+    color: #f1eeff;
+    transition: all 0.2s cubic-bezier(0.22,1,0.36,1);
+    outline: none;
+  }
+  .input-pu:focus {
+    border-color: #c084fc;
+    box-shadow: 0 0 0 3px rgba(192,132,252,0.12);
+    background: #1a1826;
+    animation: glowPulse 2s ease infinite;
+  }
+  .input-pu.error {
+    border-color: #f87171;
+    box-shadow: 0 0 0 3px rgba(248,113,113,0.1);
+  }
+
+  /* Badge pill */
+  .badge-pu {
+    border: 1px solid rgba(192,132,252,0.2);
+    background: rgba(192,132,252,0.06);
+    color: #c084fc;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 99px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* Nav gradient line */
+  .nav-line::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(192,132,252,0.2), rgba(192,132,252,0.4), rgba(192,132,252,0.2), transparent);
+  }
+
+  /* Top accent line on cards */
+  .top-accent::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #c084fc, #d8a4ff, #c084fc, transparent);
+    border-radius: 99px 99px 0 0;
+  }
+
+  /* Stagger animation delays */
+  .delay-0   { animation-delay: 0ms; }
+  .delay-100 { animation-delay: 100ms; }
+  .delay-200 { animation-delay: 200ms; }
+  .delay-300 { animation-delay: 300ms; }
+  .delay-400 { animation-delay: 400ms; }
+}
+
+@layer utilities {
+  .font-display { font-family: 'Clash Display', 'Syne', sans-serif; }
+  .font-body    { font-family: 'Cabinet Grotesk', 'DM Sans', sans-serif; }
+}
