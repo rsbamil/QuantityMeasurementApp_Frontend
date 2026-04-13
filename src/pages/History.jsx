@@ -6,38 +6,71 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { usePageTitle } from '../hooks/usePageTitle.js'
 
 const PAGE_SIZE = 10
-const CAT_ICONS = { length:'📏', weight:'⚖️', volume:'🧪', temperature:'🌡️' }
-const OP_ICONS  = { compare:'≟', addition:'+', subtract:'−', division:'÷' }
-const CAT_COLORS = {
-  length:      'bg-blue-400/10 text-blue-300 border-blue-400/20',
-  weight:      'bg-purple-400/10 text-purple-300 border-purple-400/20',
-  volume:      'bg-emerald-400/10 text-emerald-300 border-emerald-400/20',
-  temperature: 'bg-orange-400/10 text-orange-300 border-orange-400/20',
-}
+const CAT_ICONS = { length: '📏', weight: '⚖️', volume: '🧪', temperature: '🌡️' }
+const OP_ICONS  = { compare: '≟', addition: '+', subtract: '−', division: '÷', convert: '→' }
+const SELECT_ARROW = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%235c5476' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`
 
 function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : '' }
 function fmt(n) { return n != null ? parseFloat(parseFloat(n).toFixed(6)).toString() : '—' }
 
+function AuthGate() {
+  return (
+    <div
+      className="fixed inset-0 flex items-center justify-center z-50"
+      style={{ background: 'rgba(7,7,9,0.9)', backdropFilter: 'blur(16px)' }}
+    >
+      <div
+        className="top-accent-line max-w-[420px] w-[90%] rounded-[32px] p-14 text-center relative overflow-hidden animate-fade-up"
+        style={{
+          background: 'var(--bg-card)',
+          border: '1px solid var(--accent-border)',
+          boxShadow: '0 0 80px rgba(147,51,234,0.15)',
+        }}
+      >
+        <div className="text-5xl mb-6">🔒</div>
+        <h2 className="font-display text-[26px] font-bold mb-3" style={{ color: 'var(--text)' }}>
+          Sign in to view history
+        </h2>
+        <p className="text-[14px] mb-8 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          History is available to registered users. The calculator is free for everyone!
+        </p>
+        <div className="flex flex-col gap-3 mb-5">
+          <Link to="/login" className="btn-purple py-4 rounded-[14px] text-[15px] text-center no-underline">
+            Sign In
+          </Link>
+          <Link
+            to="/register"
+            className="btn-outline py-3 rounded-[14px] text-[14px] text-center no-underline"
+          >
+            Register Free
+          </Link>
+        </div>
+        <Link to="/" className="text-[13px]" style={{ color: 'var(--text-faint)' }}>
+          ← Back to Calculator
+        </Link>
+      </div>
+    </div>
+  )
+}
+
 export default function History() {
+  usePageTitle('History')
   const { isLoggedIn, getUsername } = useAuth()
   const navigate = useNavigate()
-
-  const [records, setRecords] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [loadErr, setLoadErr] = useState('')
-
-  const [search, setSearch]   = useState('')
-  const [catFil, setCatFil]   = useState('')
-  const [opFil, setOpFil]     = useState('')
-  const [sortCol, setSortCol] = useState('id')
-  const [sortDir, setSortDir] = useState('desc')
-  const [page, setPage]       = useState(1)
-
-  usePageTitle('History')
   const username = getUsername()
 
+  const [records, setRecords]   = useState([])
+  const [loading, setLoading]   = useState(true)
+  const [loadErr, setLoadErr]   = useState('')
+  const [search, setSearch]     = useState('')
+  const [catFil, setCatFil]     = useState('')
+  const [opFil, setOpFil]       = useState('')
+  const [sortCol, setSortCol]   = useState('id')
+  const [sortDir, setSortDir]   = useState('desc')
+  const [page, setPage]         = useState(1)
+
   useEffect(() => {
-    if (!isLoggedIn) return
+    if (!isLoggedIn) { setLoading(false); return }
     ;(async () => {
       const res = await api.history()
       setLoading(false)
@@ -50,7 +83,7 @@ export default function History() {
     })()
   }, [isLoggedIn])
 
-  /* ── Stats ── */
+  /* ── Computed stats ── */
   const stats = useMemo(() => {
     if (!records.length) return { total: 0, topCat: '—', topOp: '—', lastCat: '—' }
     const catCount = {}, opCount = {}
@@ -58,19 +91,19 @@ export default function History() {
       catCount[r.category] = (catCount[r.category] || 0) + 1
       opCount[r.operation] = (opCount[r.operation] || 0) + 1
     })
-    const topCat = Object.entries(catCount).sort((a,b)=>b[1]-a[1])[0]?.[0]
-    const topOp  = Object.entries(opCount).sort((a,b)=>b[1]-a[1])[0]?.[0]
+    const topCat = Object.entries(catCount).sort((a, b) => b[1] - a[1])[0]?.[0]
+    const topOp  = Object.entries(opCount).sort((a, b) => b[1] - a[1])[0]?.[0]
     const last   = records[records.length - 1]
     return { total: records.length, topCat: cap(topCat), topOp: cap(topOp), lastCat: cap(last?.category) }
   }, [records])
 
   /* ── Chart data ── */
   const chartData = useMemo(() => {
-    const cats = ['length','weight','volume','temperature']
+    const cats = ['length', 'weight', 'volume', 'temperature']
     const counts = Object.fromEntries(cats.map(c => [c, 0]))
-    records.forEach(r => { if (counts[r.category?.toLowerCase()] !== undefined) counts[r.category.toLowerCase()]++ })
+    records.forEach(r => { if (r.category?.toLowerCase() in counts) counts[r.category.toLowerCase()]++ })
     const max = Math.max(...Object.values(counts), 1)
-    return cats.map(c => ({ cat: c, count: counts[c], pct: (counts[c]/max)*100 }))
+    return cats.map(c => ({ cat: c, count: counts[c], pct: (counts[c] / max) * 100 }))
   }, [records])
 
   /* ── Filtered + sorted ── */
@@ -79,171 +112,198 @@ export default function History() {
       const mc = !catFil || row.category?.toLowerCase() === catFil
       const mo = !opFil  || row.operation?.toLowerCase() === opFil
       const ms = !search || [row.category, row.operation, row.unit1, row.unit2, row.result]
-        .some(v => String(v||'').toLowerCase().includes(search.toLowerCase()))
+        .some(v => String(v || '').toLowerCase().includes(search.toLowerCase()))
       return mc && mo && ms
     })
-    r = [...r].sort((a,b) => {
+    return [...r].sort((a, b) => {
       let va = a[sortCol], vb = b[sortCol]
       if (typeof va === 'string') { va = va.toLowerCase(); vb = vb.toLowerCase() }
       if (va < vb) return sortDir === 'asc' ? -1 : 1
       if (va > vb) return sortDir === 'asc' ? 1 : -1
       return 0
     })
-    return r
   }, [records, search, catFil, opFil, sortCol, sortDir])
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE)
-  const pageRows   = filtered.slice((page-1)*PAGE_SIZE, page*PAGE_SIZE)
+  const pageRows   = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   function handleSort(col) {
     if (sortCol === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
     else { setSortCol(col); setSortDir('desc') }
+    setPage(1)
   }
-  function clearFilters() { setSearch(''); setCatFil(''); setOpFil(''); setPage(1) }
 
-  /* ── Auth gate ── */
-  if (!isLoggedIn) return (
-    <div className="min-h-screen">
-      <Navbar />
-      <div className="fixed inset-0 bg-bg/90 backdrop-blur-xl flex items-center justify-center z-50">
-        <div className="bg-bg-2 border border-[rgba(192,132,252,0.2)] rounded-[32px] p-14
-          max-w-[420px] w-[90%] text-center relative overflow-hidden animate-fade-up"
-          style={{ boxShadow: '0 0 80px rgba(147,51,234,0.15)' }}>
-          <div className="absolute top-0 left-0 right-0 h-[2px] rounded-t-full"
-            style={{ background: 'linear-gradient(90deg,transparent,#c084fc,#d8a4ff,#c084fc,transparent)' }} />
-          <div className="text-5xl mb-6">🔒</div>
-          <h2 className="font-display text-[26px] font-bold text-ink mb-3">Sign in to view history</h2>
-          <p className="text-[14px] text-ink-2 mb-8 leading-relaxed">
-            History is available to registered users. The calculator is free for everyone!
-          </p>
-          <div className="flex flex-col gap-3 mb-5">
-            <Link to="/login" className="btn-pu py-4 rounded-[14px] text-[15px] text-center no-underline
-              flex items-center justify-center"
-              style={{ background: 'linear-gradient(135deg,#9333ea,#a855f7,#c084fc)', boxShadow: '0 4px 24px rgba(147,51,234,0.3)' }}>
-              Sign In
-            </Link>
-            <Link to="/register" className="py-3 rounded-[14px] border border-[rgba(192,132,252,0.18)]
-              text-[14px] text-ink-2 text-center no-underline transition-all duration-200
-              hover:text-pu-bright hover:border-[rgba(192,132,252,0.35)] hover:bg-[rgba(192,132,252,0.06)]">
-              Register Free
-            </Link>
-          </div>
-          <Link to="/" className="text-[13px] text-ink-3 hover:text-ink-2">← Back to Calculator</Link>
-        </div>
-      </div>
-    </div>
-  )
+  const inputStyle = {
+    background: 'var(--bg-card)',
+    border: '1px solid var(--border-subtle)',
+    color: 'var(--text)',
+    outline: 'none',
+    fontFamily: 'inherit',
+  }
+
+  const catBadgeClass = cat => {
+    const map = { length: 'cat-length', weight: 'cat-weight', volume: 'cat-volume', temperature: 'cat-temperature' }
+    return map[cat?.toLowerCase()] || ''
+  }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'var(--bg)' }}>
       <Navbar />
 
-      {/* Header */}
-      <div className="bg-bg-2 border-b border-[rgba(192,132,252,0.08)] px-12 py-11 relative overflow-hidden">
-        <div className="absolute -right-24 -top-24 w-96 h-96 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(147,51,234,0.08) 0%, transparent 65%)' }} />
+      {/* Auth gate */}
+      {!isLoggedIn && !loading && <AuthGate />}
+
+      {/* ── Dashboard header ── */}
+      <div
+        className="px-10 py-11 relative overflow-hidden"
+        style={{ background: 'var(--bg-card)', borderBottom: '1px solid var(--border-subtle)' }}
+      >
+        <div
+          className="absolute -right-24 -top-24 w-96 h-96 rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, rgba(147,51,234,0.08) 0%, transparent 65%)' }}
+        />
         <div className="max-w-[1200px] mx-auto flex items-center justify-between relative z-10">
           <div>
-            <p className="text-[13px] font-medium text-pu mb-1 tracking-[0.02em]">
+            <p className="text-[13px] font-medium mb-1" style={{ color: 'var(--accent)', letterSpacing: '0.02em' }}>
               Hello, {username || 'User'} —
             </p>
-            <h1 className="font-display text-[30px] font-bold text-ink tracking-tight">
+            <h1 className="font-display text-[30px] font-bold" style={{ color: 'var(--text)', letterSpacing: '-0.02em' }}>
               Your Calculation History
             </h1>
           </div>
-          <Link to="/" className="btn-pu px-5 py-2.5 rounded-full text-[13px] font-semibold text-white no-underline"
-            style={{ background: 'linear-gradient(135deg,#9333ea,#a855f7,#c084fc)', boxShadow: '0 0 20px rgba(147,51,234,0.35)' }}>
+          <Link
+            to="/"
+            className="btn-purple px-5 py-2.5 rounded-full text-[13px] font-semibold text-white no-underline"
+          >
             + New Calculation
           </Link>
         </div>
       </div>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-4 divide-x divide-[rgba(192,132,252,0.08)]
-        border-b border-[rgba(192,132,252,0.08)]">
+      {/* ── Stat cards ── */}
+      <div
+        className="grid"
+        style={{
+          gridTemplateColumns: 'repeat(4, 1fr)',
+          gap: '1px',
+          background: 'var(--border-subtle)',
+          borderBottom: '1px solid var(--border-subtle)',
+        }}
+      >
         {[
-          { num: stats.total,   label: 'Total Calculations' },
-          { num: stats.topCat,  label: 'Top Category' },
-          { num: stats.topOp,   label: 'Top Operation' },
-          { num: stats.lastCat, label: 'Last Calculation' },
+          { num: loading ? '…' : stats.total,   label: 'Total Calculations' },
+          { num: loading ? '…' : stats.topCat,  label: 'Top Category' },
+          { num: loading ? '…' : stats.topOp,   label: 'Top Operation' },
+          { num: loading ? '…' : stats.lastCat, label: 'Last Calculation' },
         ].map((s, i) => (
-          <div key={i} className="bg-bg-2 px-10 py-8 transition-all duration-200
-            hover:bg-bg-3 hover:-translate-y-0.5 group relative overflow-hidden">
-            <div className="absolute bottom-0 left-0 right-0 h-[2px] scale-x-0 group-hover:scale-x-100
-              transition-transform duration-300"
-              style={{ background: 'linear-gradient(90deg,transparent,rgba(192,132,252,0.2),transparent)' }} />
-            <p className="font-display font-bold text-[34px] leading-none mb-1.5 text-pu-gradient"
-              style={{ background: 'linear-gradient(135deg, #d8a4ff, #e879f9)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-              {s.num || '—'}
+          <div
+            key={i}
+            className="relative overflow-hidden px-10 py-8 transition-all duration-200 group"
+            style={{ background: 'var(--bg-card)', cursor: 'default' }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-input)'; e.currentTarget.style.transform = 'translateY(-2px)' }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'var(--bg-card)'; e.currentTarget.style.transform = '' }}
+          >
+            {/* Bottom shine on hover */}
+            <div
+              className="absolute bottom-0 left-0 right-0 h-[2px] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-center"
+              style={{ background: 'linear-gradient(90deg, transparent, rgba(192,132,252,0.2), transparent)' }}
+            />
+            <p className="stat-num text-[34px] mb-1.5">{s.num || '—'}</p>
+            <p className="text-[11px] font-bold tracking-[0.12em] uppercase" style={{ color: 'var(--text-faint)' }}>
+              {s.label}
             </p>
-            <p className="text-[11px] font-bold tracking-[0.12em] uppercase text-ink-3">{s.label}</p>
           </div>
         ))}
       </div>
 
-      {/* Content */}
-      <div className="max-w-[1200px] mx-auto px-12 py-9">
+      {/* ── Main content ── */}
+      <div className="max-w-[1200px] mx-auto px-10 py-9">
 
         {/* Filter bar */}
         <div className="flex gap-2.5 mb-6 flex-wrap items-center">
-          <div className="flex-1 min-w-[200px] flex items-center gap-2.5 bg-bg-2
-            border border-[rgba(192,132,252,0.08)] rounded-[9px] px-4 py-2.5
-            focus-within:border-pu focus-within:shadow-[0_0_0_3px_rgba(192,132,252,0.12)]
-            transition-all duration-200">
-            <svg width="16" height="16" className="text-ink-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+          {/* Search */}
+          <div
+            className="flex-1 min-w-[200px] flex items-center gap-2.5 px-4 py-2.5 rounded-[9px] transition-all duration-200"
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}
+            onFocusCapture={e => e.currentTarget.style.borderColor = 'var(--accent)'}
+            onBlurCapture={e => e.currentTarget.style.borderColor = 'var(--border-subtle)'}
+          >
+            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" style={{ color: 'var(--text-faint)', flexShrink: 0 }}>
               <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
             </svg>
-            <input value={search} onChange={e => { setSearch(e.target.value); setPage(1) }}
+            <input
+              value={search}
+              onChange={e => { setSearch(e.target.value); setPage(1) }}
               placeholder="Search category, operation, units…"
-              className="bg-transparent border-none outline-none text-[14px] text-ink
-                placeholder:text-ink-3 w-full" />
+              style={{ background: 'transparent', border: 'none', outline: 'none', color: 'var(--text)', fontFamily: 'inherit', fontSize: '14px', width: '100%' }}
+            />
           </div>
 
-          {[
-            { val: catFil, set: v => { setCatFil(v); setPage(1) },
-              opts: [['','All Categories'],['length','Length'],['weight','Weight'],['volume','Volume'],['temperature','Temperature']] },
-            { val: opFil, set: v => { setOpFil(v); setPage(1) },
-              opts: [['','All Operations'],['compare','Compare'],['addition','Addition'],['subtract','Subtract'],['division','Division']] },
-          ].map((sel, i) => (
-            <select key={i} value={sel.val} onChange={e => sel.set(e.target.value)}
-              className="bg-bg-2 border border-[rgba(192,132,252,0.08)] text-ink
-                text-[13px] px-4 py-2.5 rounded-[9px] outline-none cursor-pointer
-                focus:border-pu focus:shadow-[0_0_0_3px_rgba(192,132,252,0.12)]
-                transition-all duration-200 appearance-none"
-              style={{ paddingRight: '36px', backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%235c5476' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}>
-              {sel.opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-            </select>
-          ))}
+          {/* Category filter */}
+          <select
+            value={catFil}
+            onChange={e => { setCatFil(e.target.value); setPage(1) }}
+            className="px-4 py-2.5 rounded-[9px] text-[13px] cursor-pointer appearance-none transition-all duration-200"
+            style={{ ...inputStyle, paddingRight: '36px', backgroundImage: SELECT_ARROW, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}
+            onFocus={e => { e.target.style.borderColor = 'var(--accent)'; e.target.style.boxShadow = '0 0 0 3px rgba(192,132,252,0.12)' }}
+            onBlur={e => { e.target.style.borderColor = 'var(--border-subtle)'; e.target.style.boxShadow = '' }}
+          >
+            <option value="">All Categories</option>
+            {['length','weight','volume','temperature'].map(c => <option key={c} value={c}>{cap(c)}</option>)}
+          </select>
 
-          <button onClick={clearFilters}
-            className="px-4 py-2.5 border border-[rgba(192,132,252,0.18)] rounded-[9px]
-              text-[13px] text-ink-2 font-medium transition-all duration-200
-              hover:text-pu hover:border-[rgba(192,132,252,0.35)] hover:bg-[rgba(192,132,252,0.06)]">
+          {/* Operation filter */}
+          <select
+            value={opFil}
+            onChange={e => { setOpFil(e.target.value); setPage(1) }}
+            className="px-4 py-2.5 rounded-[9px] text-[13px] cursor-pointer appearance-none transition-all duration-200"
+            style={{ ...inputStyle, paddingRight: '36px', backgroundImage: SELECT_ARROW, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 12px center' }}
+            onFocus={e => { e.target.style.borderColor = 'var(--accent)'; e.target.style.boxShadow = '0 0 0 3px rgba(192,132,252,0.12)' }}
+            onBlur={e => { e.target.style.borderColor = 'var(--border-subtle)'; e.target.style.boxShadow = '' }}
+          >
+            <option value="">All Operations</option>
+            {[['compare','Compare'],['addition','Addition'],['subtract','Subtract'],['division','Division'],['convert','Convert']].map(([v,l]) =>
+              <option key={v} value={v}>{l}</option>
+            )}
+          </select>
+
+          <button
+            onClick={() => { setSearch(''); setCatFil(''); setOpFil(''); setPage(1) }}
+            className="px-4 py-2.5 rounded-[9px] text-[13px] font-medium transition-all duration-200"
+            style={{ border: '1px solid var(--border-mid)', color: 'var(--text-muted)' }}
+            onMouseEnter={e => { e.target.style.color = 'var(--accent)'; e.target.style.borderColor = 'var(--accent-border)'; e.target.style.background = 'var(--accent-dim2)' }}
+            onMouseLeave={e => { e.target.style.color = 'var(--text-muted)'; e.target.style.borderColor = 'var(--border-mid)'; e.target.style.background = '' }}
+          >
             Clear
           </button>
         </div>
 
-        {/* Chart */}
+        {/* Category chart */}
         {records.length > 0 && (
-          <div className="bg-bg-2 border border-[rgba(192,132,252,0.08)] rounded-[14px] p-7 mb-6">
-            <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-ink-3 mb-5">
+          <div
+            className="rounded-[14px] p-7 mb-6"
+            style={{ background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}
+          >
+            <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-5" style={{ color: 'var(--text-faint)' }}>
               Breakdown by category
             </p>
             <div className="flex flex-col gap-3">
               {chartData.map(({ cat, count, pct }) => (
                 <div key={cat} className="flex items-center gap-3.5">
-                  <span className="text-[13px] text-ink-2 w-28 shrink-0">
+                  <span className="text-[13px] w-28 shrink-0" style={{ color: 'var(--text-muted)' }}>
                     {CAT_ICONS[cat]} {cap(cat)}
                   </span>
-                  <div className="flex-1 h-1.5 bg-bg-4 rounded-full overflow-hidden">
-                    <div className="h-full rounded-full transition-all duration-700"
+                  <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-hover)' }}>
+                    <div
+                      className="h-full rounded-full transition-all duration-700"
                       style={{
                         width: `${pct}%`,
                         background: 'linear-gradient(90deg, #9333ea, #d8a4ff)',
-                        boxShadow: '0 0 8px rgba(192,132,252,0.4)'
-                      }} />
+                        boxShadow: '0 0 8px rgba(192,132,252,0.4)',
+                      }}
+                    />
                   </div>
-                  <span className="text-[13px] text-ink-3 w-7 text-right shrink-0">{count}</span>
+                  <span className="text-[13px] w-7 text-right shrink-0" style={{ color: 'var(--text-faint)' }}>{count}</span>
                 </div>
               ))}
             </div>
@@ -251,27 +311,32 @@ export default function History() {
         )}
 
         {/* Table */}
-        <div className="bg-bg-2 border border-[rgba(192,132,252,0.08)] rounded-[14px] overflow-hidden">
+        <div className="rounded-[14px] overflow-hidden" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-subtle)' }}>
           {loading ? (
             <div className="flex flex-col items-center justify-center gap-4 py-20">
-              <div className="w-9 h-9 rounded-full border-2 border-[rgba(192,132,252,0.2)] border-t-pu animate-spin"
-                style={{ boxShadow: '0 0 12px rgba(192,132,252,0.2)' }} />
-              <span className="text-ink-2">Loading history…</span>
+              <div
+                className="w-9 h-9 rounded-full border-2 animate-spin"
+                style={{ borderColor: 'var(--border-mid)', borderTopColor: 'var(--accent)', boxShadow: '0 0 12px rgba(192,132,252,0.2)' }}
+              />
+              <span style={{ color: 'var(--text-muted)' }}>Loading history…</span>
             </div>
           ) : loadErr ? (
             <div className="flex flex-col items-center justify-center gap-4 py-20">
               <div className="text-4xl">⚠️</div>
-              <p className="text-ink-2">Could not load history. Make sure the backend is running.</p>
+              <p style={{ color: 'var(--text-muted)' }}>Could not load history. Make sure the backend is running.</p>
             </div>
           ) : records.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-4 py-20">
               <div className="text-4xl">📭</div>
-              <p className="text-ink-2">No calculations yet. <Link to="/" className="text-pu hover:text-pu-bright">Make your first one!</Link></p>
+              <p style={{ color: 'var(--text-muted)' }}>
+                No calculations yet.{' '}
+                <Link to="/" style={{ color: 'var(--accent)' }}>Make your first one!</Link>
+              </p>
             </div>
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center gap-4 py-20">
               <div className="text-4xl">🔍</div>
-              <p className="text-ink-2">No results match your filters.</p>
+              <p style={{ color: 'var(--text-muted)' }}>No results match your filters.</p>
             </div>
           ) : (
             <table className="w-full border-collapse">
@@ -285,15 +350,27 @@ export default function History() {
                     { col: null,        label: 'Value 2' },
                     { col: 'result',    label: 'Result' },
                   ].map((h, i) => (
-                    <th key={i}
+                    <th
+                      key={i}
                       onClick={() => h.col && handleSort(h.col)}
-                      className={`px-5 py-3.5 text-left text-[11px] font-bold tracking-[0.12em]
-                        uppercase text-ink-3 border-b border-[rgba(192,132,252,0.08)]
-                        bg-bg-2 whitespace-nowrap
-                        ${h.col ? 'cursor-pointer hover:text-pu select-none' : ''}`}>
+                      className="px-5 py-3.5 text-left whitespace-nowrap transition-colors duration-200"
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        color: 'var(--text-faint)',
+                        borderBottom: '1px solid var(--border-subtle)',
+                        background: 'var(--bg-card)',
+                        cursor: h.col ? 'pointer' : 'default',
+                        userSelect: 'none',
+                      }}
+                      onMouseEnter={e => { if (h.col) e.currentTarget.style.color = 'var(--accent)' }}
+                      onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-faint)' }}
+                    >
                       {h.label}
                       {h.col && (
-                        <span className="ml-1 text-[10px]">
+                        <span className="ml-1 text-[10px]" style={{ color: 'var(--text-faint)' }}>
                           {sortCol === h.col ? (sortDir === 'asc' ? '↑' : '↓') : '↕'}
                         </span>
                       )}
@@ -303,35 +380,39 @@ export default function History() {
               </thead>
               <tbody>
                 {pageRows.map((r, i) => (
-                  <tr key={r.id}
-                    className="transition-colors duration-150 hover:bg-bg-3 animate-fade-up"
-                    style={{ animationDelay: `${i * 30}ms` }}>
-                    <td className="px-5 py-3.5 text-[12px] text-ink-3 border-b border-[rgba(192,132,252,0.08)]">
+                  <tr
+                    key={r.id}
+                    className="animate-fade-in transition-colors duration-150"
+                    style={{ animationDelay: `${i * 25}ms` }}
+                    onMouseEnter={e => e.currentTarget.querySelectorAll('td').forEach(td => td.style.background = 'var(--bg-input)')}
+                    onMouseLeave={e => e.currentTarget.querySelectorAll('td').forEach(td => td.style.background = '')}
+                  >
+                    <td className="px-5 py-3.5 text-[12px]" style={{ color: 'var(--text-faint)', borderBottom: '1px solid var(--border-subtle)' }}>
                       {r.id}
                     </td>
-                    <td className="px-5 py-3.5 border-b border-[rgba(192,132,252,0.08)]">
-                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full
-                        text-[12px] font-semibold border ${CAT_COLORS[r.category?.toLowerCase()] || 'text-ink-2 border-[rgba(192,132,252,0.18)]'}`}>
+                    <td className="px-5 py-3.5" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold ${catBadgeClass(r.category)}`}>
                         {CAT_ICONS[r.category?.toLowerCase()]} {cap(r.category)}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 border-b border-[rgba(192,132,252,0.08)]">
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full
-                        text-[12px] font-medium border border-[rgba(192,132,252,0.18)] text-ink-2">
+                    <td className="px-5 py-3.5" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                      <span
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[12px] font-medium"
+                        style={{ border: '1px solid var(--border-mid)', color: 'var(--text-muted)' }}
+                      >
                         {OP_ICONS[r.operation?.toLowerCase()]} {cap(r.operation)}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-[14px] text-ink-2 border-b border-[rgba(192,132,252,0.08)]">
-                      {fmt(r.value1)} <span className="text-[12px] text-ink-3">{r.unit1}</span>
+                    <td className="px-5 py-3.5 text-[14px]" style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border-subtle)' }}>
+                      {fmt(r.value1)}{' '}
+                      <span className="text-[12px]" style={{ color: 'var(--text-faint)' }}>{r.unit1}</span>
                     </td>
-                    <td className="px-5 py-3.5 text-[14px] text-ink-2 border-b border-[rgba(192,132,252,0.08)]">
-                      {fmt(r.value2)} <span className="text-[12px] text-ink-3">{r.unit2}</span>
+                    <td className="px-5 py-3.5 text-[14px]" style={{ color: 'var(--text-muted)', borderBottom: '1px solid var(--border-subtle)' }}>
+                      {fmt(r.value2)}{' '}
+                      <span className="text-[12px]" style={{ color: 'var(--text-faint)' }}>{r.unit2}</span>
                     </td>
-                    <td className="px-5 py-3.5 border-b border-[rgba(192,132,252,0.08)]">
-                      <span className="font-display font-bold text-[15px]"
-                        style={{ background: 'linear-gradient(135deg,#d8a4ff,#e879f9)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text' }}>
-                        {fmt(r.result)}
-                      </span>
+                    <td className="px-5 py-3.5" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
+                      <span className="result-cell">{fmt(r.result)}</span>
                     </td>
                   </tr>
                 ))}
@@ -343,46 +424,59 @@ export default function History() {
         {/* Pagination */}
         {totalPages > 1 && (
           <div className="flex items-center justify-center gap-1.5 mt-8">
-            <button onClick={() => setPage(p => Math.max(1, p-1))} disabled={page === 1}
-              className="w-9 h-9 rounded-[9px] border border-[rgba(192,132,252,0.08)] bg-bg-2
-                text-ink-2 text-[13px] flex items-center justify-center transition-all duration-200
-                hover:border-[rgba(192,132,252,0.35)] hover:text-pu hover:bg-[rgba(192,132,252,0.06)]
-                disabled:opacity-25 disabled:cursor-not-allowed">
-              ‹
-            </button>
-            {Array.from({ length: totalPages }, (_, i) => i+1)
-              .filter(p => p === 1 || p === totalPages || Math.abs(p - page) <= 2)
-              .reduce((acc, p, idx, arr) => {
-                if (idx > 0 && arr[idx-1] !== p - 1) acc.push('…')
-                acc.push(p); return acc
-              }, [])
-              .map((p, i) => p === '…'
-                ? <span key={`e${i}`} className="px-1 text-ink-3">…</span>
-                : (
-                  <button key={p} onClick={() => setPage(p)}
-                    className={`w-9 h-9 rounded-[9px] text-[13px] font-medium flex items-center justify-center
-                      transition-all duration-200 border
-                      ${page === p
-                        ? 'text-white border-transparent font-bold'
-                        : 'border-[rgba(192,132,252,0.08)] bg-bg-2 text-ink-2 hover:border-[rgba(192,132,252,0.35)] hover:text-pu hover:bg-[rgba(192,132,252,0.06)]'}`}
-                    style={page === p ? {
-                      background: 'linear-gradient(135deg,#9333ea,#c084fc)',
-                      boxShadow: '0 0 16px rgba(147,51,234,0.4)'
-                    } : {}}>
-                    {p}
-                  </button>
-                )
-              )}
-            <button onClick={() => setPage(p => Math.min(totalPages, p+1))} disabled={page === totalPages}
-              className="w-9 h-9 rounded-[9px] border border-[rgba(192,132,252,0.08)] bg-bg-2
-                text-ink-2 text-[13px] flex items-center justify-center transition-all duration-200
-                hover:border-[rgba(192,132,252,0.35)] hover:text-pu hover:bg-[rgba(192,132,252,0.06)]
-                disabled:opacity-25 disabled:cursor-not-allowed">
-              ›
-            </button>
+            <PageBtn onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}>‹</PageBtn>
+            {getPaginationItems(page, totalPages).map((p, i) =>
+              p === '…'
+                ? <span key={`e${i}`} className="px-1" style={{ color: 'var(--text-faint)' }}>…</span>
+                : <PageBtn key={p} active={p === page} onClick={() => setPage(p)}>{p}</PageBtn>
+            )}
+            <PageBtn onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages}>›</PageBtn>
           </div>
         )}
+
       </div>
     </div>
+  )
+}
+
+/* ── Helpers ── */
+function getPaginationItems(current, total) {
+  return Array.from({ length: total }, (_, i) => i + 1)
+    .filter(p => p === 1 || p === total || Math.abs(p - current) <= 2)
+    .reduce((acc, p, idx, arr) => {
+      if (idx > 0 && arr[idx - 1] !== p - 1) acc.push('…')
+      acc.push(p)
+      return acc
+    }, [])
+}
+
+function PageBtn({ children, onClick, disabled, active }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className="w-9 h-9 rounded-[9px] text-[13px] font-medium flex items-center justify-center transition-all duration-200 disabled:opacity-25 disabled:cursor-not-allowed"
+      style={
+        active
+          ? { background: 'linear-gradient(135deg,#9333ea,#c084fc)', color: '#fff', fontWeight: 700, border: 'none', boxShadow: '0 0 16px rgba(147,51,234,0.4)' }
+          : { background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', color: 'var(--text-muted)' }
+      }
+      onMouseEnter={e => {
+        if (!active && !disabled) {
+          e.currentTarget.style.borderColor = 'var(--accent-border)'
+          e.currentTarget.style.color = 'var(--accent)'
+          e.currentTarget.style.background = 'var(--accent-dim2)'
+        }
+      }}
+      onMouseLeave={e => {
+        if (!active) {
+          e.currentTarget.style.borderColor = 'var(--border-subtle)'
+          e.currentTarget.style.color = 'var(--text-muted)'
+          e.currentTarget.style.background = 'var(--bg-card)'
+        }
+      }}
+    >
+      {children}
+    </button>
   )
 }

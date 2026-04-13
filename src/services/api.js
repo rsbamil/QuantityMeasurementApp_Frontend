@@ -32,4 +32,5 @@ export const api = {
   subtract: (q1, q2)         => request('/subtract',  { method: 'POST', body: { quantity1: q1, quantity2: q2 } }),
   divide:   (q1, q2)         => request('/divide',    { method: 'POST', body: { quantity1: q1, quantity2: q2 } }),
   history:  ()               => request('/history',   { auth: true }),
+  convert:(q1,targetUnit)=> request('/convert',{method:'POST',body:{quantity1:q1,targetUnit}})
 }
